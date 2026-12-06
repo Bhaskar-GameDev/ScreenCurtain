@@ -1,0 +1,92 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.MonitorsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:MonitorsPageViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Monitors" />
+
+            <!-- Invisible line that gives every page the same width (as wide as the window allows, at most 900). -->
+            <Border Width="900" Height="0" />
+
+            <!-- ===== Diagram and the Mode 1 choice ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Your monitors" />
+                    <controls:MonitorDiagram Monitors="{Binding DiagramItems}"
+                                             ToggleCommand="{Binding ToggleMonitorCommand}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="Click a monitor to choose whether the Mode 1 curtain covers it. Colored monitors are covered."
+                               Margin="0,10,0,0" />
+
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Cover all monitors"
+                              Margin="0,16,0,0"
+                              IsChecked="{Binding CoverAllMonitors, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding CoverSummary}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Mode 2 mirror monitor ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Mode 2 mirror" />
+                    <TextBlock Style="{StaticResource Body}" Text="Monitor shown in the Share Window" Margin="0,0,0,8" />
+                    <ComboBox Width="380"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding MirrorChoices}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="DeviceName"
+                              SelectedValue="{Binding MirrorMonitor, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="In Mode 2 the Share Window shows a live copy of this monitor. It is marked &quot;Mode 2 mirror&quot; in the picture above."
+                               Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Share Window ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Share Window" />
+
+                    <TextBlock Style="{StaticResource Body}" Text="Picture size" Margin="0,0,0,8" />
+                    <ComboBox Width="380"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding PictureSizeChoices}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Key"
+                              SelectedValue="{Binding PictureSize, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="The size of the picture your viewers receive. A smaller picture needs less processor power."
+                               Margin="0,8,0,0" />
+
+                    <TextBlock Style="{StaticResource Body}" Text="Frames per second" Margin="0,16,0,8" />
+                    <ComboBox Width="380"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding FrameRateChoices}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding FramesPerSecond, Mode=TwoWay}" />
+
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Show mouse pointer"
+                              Margin="0,18,0,0"
+                              IsChecked="{Binding ShowCursor, Mode=TwoWay}" />
+
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Keep the Share Window behind my other windows"
+                              Margin="0,14,0,0"
+                              IsChecked="{Binding KeepBehindOtherWindows, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="Behind your other windows it keeps updating for the viewers, and it cannot show up inside its own picture."
+                               Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

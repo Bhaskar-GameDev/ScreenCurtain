@@ -1,0 +1,17 @@
+<UserControl x:Class="ScreenCurtain.Controls.CoverPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             Focusable="False">
+
+    <!--
+        Shows the current cover as if the curtain were on. The cover is laid out at the size of
+        a real screen (1080 units high) and the Viewbox shrinks it, so text and blur look exactly
+        as they will on the monitor, only smaller.
+    -->
+    <Border Background="Black" ClipToBounds="True" SnapsToDevicePixels="True">
+        <Viewbox Stretch="Uniform">
+            <controls:CoverView x:Name="Cover" Width="1920" Height="1080" />
+        </Viewbox>
+    </Border>
+</UserControl>

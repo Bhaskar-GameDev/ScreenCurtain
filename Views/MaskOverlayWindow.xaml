@@ -1,0 +1,21 @@
+<Window x:Class="ScreenCurtain.Views.MaskOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenCurtain mask"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        Focusable="False"
+        IsHitTestVisible="False"
+        Background="Black">
+
+    <!-- A mask is a plain rectangle: a color, or a picture stretched over it. -->
+    <Grid>
+        <Border x:Name="ColorLayer" Background="Black" />
+        <Image x:Name="Picture" Stretch="Fill" Visibility="Collapsed" />
+    </Grid>
+</Window>

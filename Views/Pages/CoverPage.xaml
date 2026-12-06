@@ -1,0 +1,261 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.CoverPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:CoverPageViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Cover" />
+
+            <!-- Invisible line that gives every page the same width (as wide as the window allows, at most 900). -->
+            <Border Width="900" Height="0" />
+
+            <!-- ===== Live preview ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Preview" />
+                    <controls:CoverPreview Height="250" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="This is what viewers see while the curtain is on. Every change below shows up here at once."
+                               Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Cover type and its settings ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Cover type" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Solid color"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Solid}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Image"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Image}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Blur"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Blur}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Freeze"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Freeze}" />
+                    </StackPanel>
+
+                    <!-- Solid color -->
+                    <StackPanel Margin="0,18,0,0"
+                                Visibility="{Binding IsSolid, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}" Text="Color of the cover" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <controls:ColorSwatchButton Color="{Binding Color, Mode=TwoWay}" />
+                            <TextBox Width="110"
+                                     Margin="10,0,0,0"
+                                     MaxLength="9"
+                                     VerticalAlignment="Center"
+                                     ToolTip="The color as a code, for example #000000 for black"
+                                     Text="{Binding ColorText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="Click the colored button to pick a color, or type its code."
+                                   Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="{Binding ColorError}"
+                                   Foreground="{DynamicResource Brush.Warning}"
+                                   Margin="0,4,0,0"
+                                   Visibility="{Binding ColorError, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                    </StackPanel>
+
+                    <!-- Image -->
+                    <StackPanel Margin="0,18,0,0"
+                                Visibility="{Binding IsImage, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}" Text="Saved images" Margin="0,0,0,8" />
+
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="No image is saved yet. Click &quot;Add images&quot; and choose one or more pictures."
+                                   Foreground="{DynamicResource Brush.Warning}"
+                                   Margin="0,0,0,8"
+                                   Visibility="{Binding HasNoImages, Converter={StaticResource BoolToVisibility}}" />
+
+                        <ItemsControl ItemsSource="{Binding Images}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vmp:CoverImageItem}">
+                                    <Grid Margin="0,0,0,6" ToolTip="{Binding FullPath}" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Check mark in front of the image that is in use. -->
+                                        <TextBlock Grid.Column="0"
+                                                   Style="{StaticResource Glyph}"
+                                                   Text="&#xE73E;"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Style="{StaticResource Body}"
+                                                       Text="{Binding FileName}"
+                                                       TextWrapping="NoWrap"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource Muted}"
+                                                       Text="In use"
+                                                       Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock Style="{StaticResource Muted}"
+                                                       Text="This file was not found. It may have been moved or deleted."
+                                                       Foreground="{DynamicResource Brush.Warning}"
+                                                       Visibility="{Binding IsMissing, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+
+                                        <Button Grid.Column="2"
+                                                Content="Use this one"
+                                                Command="{Binding UseCommand}"
+                                                IsEnabled="{Binding IsNotActive}"
+                                                VerticalAlignment="Center" />
+                                        <Button Grid.Column="3"
+                                                Style="{StaticResource SubtleButton}"
+                                                Content="Remove"
+                                                ToolTip="Takes the image off this list. The file itself is not deleted."
+                                                Command="{Binding RemoveCommand}"
+                                                VerticalAlignment="Center"
+                                                Margin="6,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Style="{StaticResource PrimaryButton}"
+                                    Content="Add images..."
+                                    Click="OnAddImagesClick" />
+                            <Button Content="Next image"
+                                    ToolTip="Switches to the next saved image"
+                                    Command="{Binding NextImageCommand}"
+                                    IsEnabled="{Binding HasImages}"
+                                    Margin="8,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="{Binding ImageMessage}"
+                                   Margin="0,8,0,0"
+                                   Visibility="{Binding ImageMessage, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+                        <TextBlock Style="{StaticResource Body}" Text="How the image is placed" Margin="0,18,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}"
+                                         Content="Fit"
+                                         ToolTip="The whole image is visible; there may be empty space around it"
+                                         IsChecked="{Binding ImageFit, Converter={StaticResource EnumEquals}, ConverterParameter=Fit}" />
+                            <RadioButton Style="{StaticResource Segment}"
+                                         Content="Fill"
+                                         ToolTip="The image fills the whole screen; its edges may be cut off"
+                                         IsChecked="{Binding ImageFit, Converter={StaticResource EnumEquals}, ConverterParameter=Fill}" />
+                            <RadioButton Style="{StaticResource Segment}"
+                                         Content="Center"
+                                         ToolTip="The image keeps its own size in the middle of the screen"
+                                         IsChecked="{Binding ImageFit, Converter={StaticResource EnumEquals}, ConverterParameter=Center}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Blur -->
+                    <StackPanel Margin="0,18,0,0"
+                                Visibility="{Binding IsBlur, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}" Text="Blur strength" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="50" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Grid.Column="0"
+                                    Minimum="1"
+                                    Maximum="100"
+                                    SmallChange="1"
+                                    LargeChange="10"
+                                    Value="{Binding BlurStrength, Mode=TwoWay}" />
+                            <TextBlock Grid.Column="1"
+                                       Style="{StaticResource Body}"
+                                       Text="{Binding BlurStrengthText}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="Viewers see your screen blurred. Use a high strength so that text cannot be read."
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <!-- Freeze -->
+                    <StackPanel Margin="0,18,0,0"
+                                Visibility="{Binding IsFreeze, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}"
+                                   Text="Viewers keep seeing the last picture from just before the curtain dropped, as if your screen stood still. This cover is meant for Mode 2 (Viewer-Only Curtain)." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Text message ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Text message" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Show a text message on top of the cover"
+                              IsChecked="{Binding MessageEnabled, Mode=TwoWay}" />
+
+                    <StackPanel Margin="0,14,0,0" IsEnabled="{Binding MessageEnabled}">
+                        <TextBlock Style="{StaticResource Body}" Text="Message" Margin="0,0,0,8" />
+                        <TextBox AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="64"
+                                 MaxHeight="160"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding MessageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Style="{StaticResource Body}" Text="Text size" Margin="0,16,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="50" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Grid.Column="0"
+                                    Minimum="12"
+                                    Maximum="200"
+                                    SmallChange="1"
+                                    LargeChange="10"
+                                    Value="{Binding MessageFontSize, Mode=TwoWay}" />
+                            <TextBlock Grid.Column="1"
+                                       Style="{StaticResource Body}"
+                                       Text="{Binding MessageFontSizeText}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource Body}" Text="Text color" Margin="0,16,0,8" />
+                        <controls:ColorSwatchButton Color="{Binding MessageColor, Mode=TwoWay}" />
+
+                        <TextBlock Style="{StaticResource Body}" Text="Position on the screen" Margin="0,16,0,8" />
+                        <UniformGrid Rows="3" Columns="3" HorizontalAlignment="Left">
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Top left"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=TopLeft}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Top"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=TopCenter}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Top right"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=TopRight}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Left"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=MiddleLeft}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Center"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=Center}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Right"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=MiddleRight}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Bottom left"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=BottomLeft}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Bottom"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=BottomCenter}" />
+                            <RadioButton Style="{StaticResource Segment}" Margin="0,0,6,6" Content="Bottom right"
+                                         IsChecked="{Binding MessagePosition, Converter={StaticResource EnumEquals}, ConverterParameter=BottomRight}" />
+                        </UniformGrid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

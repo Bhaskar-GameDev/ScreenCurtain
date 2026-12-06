@@ -1,0 +1,22 @@
+<UserControl x:Class="ScreenCurtain.Controls.HotkeyBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <!-- A button that shows a key combination. Click it, then press the new keys. -->
+    <StackPanel>
+        <Button x:Name="KeyButton"
+                MinWidth="200"
+                HorizontalAlignment="Left"
+                Content="Not set"
+                ToolTip="Click here, then press the new key combination. Esc cancels, Backspace removes the hotkey."
+                Click="OnKeyButtonClick" />
+        <TextBlock x:Name="MessageText"
+                   Style="{StaticResource Muted}"
+                   Foreground="{DynamicResource Brush.Warning}"
+                   MaxWidth="260"
+                   HorizontalAlignment="Left"
+                   TextWrapping="Wrap"
+                   Margin="0,4,0,0"
+                   Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>

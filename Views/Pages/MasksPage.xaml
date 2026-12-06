@@ -1,0 +1,197 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.MasksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:MasksPageViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Masks" />
+
+            <!-- ============================ Master switch ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Keep the masked areas covered while ScreenCurtain is Armed"
+                              IsChecked="{Binding MasksEnabled}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="A mask is a rectangle that always stays covered, for example over the taskbar, your browser tabs or the bookmarks bar." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,6,0,0"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="ScreenCurtain is disarmed right now, so no mask is shown."
+                               Visibility="{Binding IsDisarmed, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Editor ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Draw your masks" />
+
+                    <!-- Monitor chooser and screenshot button -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"
+                                   Text="Monitor" />
+                        <ComboBox Grid.Column="1"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding Monitors}"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedItem="{Binding SelectedMonitor}" />
+                        <Button Grid.Column="3"
+                                VerticalAlignment="Center"
+                                Content="{Binding ScreenshotButtonText}"
+                                ToolTip="The dashboard hides for a moment so it is not in the picture"
+                                Click="RetakeScreenshot_Click" />
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,0,0,8"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="{Binding SnapshotMessage}"
+                               Visibility="{Binding SnapshotMessage, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+                    <!-- The screenshot with the masks on top -->
+                    <controls:MaskEditor MaxHeight="520"
+                                         HorizontalAlignment="Stretch"
+                                         Snapshot="{Binding Snapshot}"
+                                         AspectRatio="{Binding MonitorAspectRatio}"
+                                         Masks="{Binding Masks}"
+                                         SelectedMask="{Binding SelectedMask, Mode=TwoWay}"
+                                         Revision="{Binding Revision}"
+                                         CreateCommand="{Binding CreateMaskCommand}"
+                                         DeleteCommand="{Binding DeleteSelectedCommand}" />
+
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,8,0,0"
+                               Text="Drag on the picture to draw a new mask. Drag a mask to move it, or drag one of its corners to change its size. Click a mask to select it; the Delete key removes it. Is the dashboard in the picture? Press the screenshot button again. Masks that are already active on your screen show up as dark patches in the screenshot." />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,4,0,0"
+                               Text="{Binding OtherMonitorsNote}"
+                               Visibility="{Binding OtherMonitorsNote, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+                    <!-- Settings of the selected mask -->
+                    <StackPanel Margin="0,16,0,0"
+                                Visibility="{Binding HasSelectedMask, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Selected mask" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}"
+                                         GroupName="MaskStyleChoice"
+                                         Content="Black"
+                                         IsChecked="{Binding SelectedMask.IsBlack}" />
+                            <RadioButton Style="{StaticResource Segment}"
+                                         GroupName="MaskStyleChoice"
+                                         Content="Blur"
+                                         IsChecked="{Binding SelectedMask.IsBlur}" />
+                            <RadioButton Style="{StaticResource Segment}"
+                                         GroupName="MaskStyleChoice"
+                                         Content="Picture"
+                                         IsChecked="{Binding SelectedMask.IsImage}" />
+                        </StackPanel>
+
+                        <!-- Picture chooser, only for the Picture style -->
+                        <StackPanel Margin="0,10,0,0"
+                                    Visibility="{Binding SelectedMask.IsImage, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button VerticalAlignment="Center"
+                                        Content="Choose picture..."
+                                        Click="ChooseMaskImage_Click" />
+                                <TextBlock Style="{StaticResource Body}"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,0,0"
+                                           MaxWidth="480"
+                                           TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding SelectedMask.ImageFileName}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Body}"
+                                       Margin="0,6,0,0"
+                                       Foreground="{DynamicResource Brush.Warning}"
+                                       Text="{Binding SelectedMask.ImageNote}"
+                                       Visibility="{Binding SelectedMask.ImageNote, Converter={StaticResource NullOrEmptyToCollapsed}, FallbackValue=Collapsed}" />
+                        </StackPanel>
+
+                        <CheckBox Style="{StaticResource ToggleSwitch}"
+                                  Margin="0,12,0,0"
+                                  Content="This mask is on"
+                                  IsChecked="{Binding SelectedMask.Enabled}" />
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Margin="0,6,0,0"
+                                   Text="{Binding SelectedMask.Summary}" />
+
+                        <Button Style="{StaticResource DangerButton}"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Left"
+                                Content="Delete mask"
+                                Command="{Binding DeleteSelectedCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,16,0,0"
+                               Text="No mask is selected. Click a mask to change its style, switch it off or delete it."
+                               Visibility="{Binding HasNoSelectedMask, Converter={StaticResource BoolToVisibility}}" />
+
+                    <Button Style="{StaticResource SubtleButton}"
+                            Margin="0,16,0,0"
+                            HorizontalAlignment="Left"
+                            Content="Remove all masks on this monitor"
+                            IsEnabled="{Binding HasMasks}"
+                            Click="RemoveAllMasks_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ How masks behave ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Good to know" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Text="Masks are active only while ScreenCurtain is Armed." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,6,0,0"
+                               Text="In Mode 2 (Viewer-Only) the masks are drawn in the Share Window only. Your own screen stays clear, and a Blur mask is a real blur of what is behind it." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,6,0,0"
+                               Text="In Mode 1 (Full Curtain) the masks are drawn on your real screen as patches that you can click through. There a Blur mask appears as a dark patch, because Windows cannot blur what is behind another window." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Desktop and taskbar ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Desktop and taskbar" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Hide desktop icons"
+                              IsChecked="{Binding DesktopIconsHidden}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,12"
+                               Text="Hides the icons on your desktop until you switch this off or close ScreenCurtain. Your files are not touched." />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Auto-hide the taskbar"
+                              IsChecked="{Binding TaskbarAutoHide}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="The taskbar slides away and comes back when you move the mouse to the edge of the screen. This changes the normal Windows setting and stays until you switch it off again." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,10,0,0"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="{Binding DesktopWarning}"
+                               Visibility="{Binding DesktopWarning, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

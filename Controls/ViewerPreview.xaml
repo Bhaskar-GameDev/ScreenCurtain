@@ -1,0 +1,27 @@
+<UserControl x:Class="ScreenCurtain.Controls.ViewerPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             Focusable="False">
+
+    <!--
+        A small live picture of what viewers get right now. The stage is 16:9 (1920 x 1080 units)
+        and the Viewbox shrinks it into whatever space the page gives this control.
+        ViewerPreview.xaml.cs switches between the three layers.
+    -->
+    <Border Background="Black" ClipToBounds="True" SnapsToDevicePixels="True">
+        <Viewbox Stretch="Uniform">
+            <Grid x:Name="Stage" Width="1920" Height="1080" Background="Black" ClipToBounds="True">
+
+                <!-- Mode 1, curtain off: a screenshot of the screen, refreshed about once per second. -->
+                <Image x:Name="ScreenImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+
+                <!-- Mode 1, curtain on: the cover. -->
+                <controls:CoverView x:Name="Cover" Width="1920" Height="1080" Visibility="Collapsed" />
+
+                <!-- Mode 2: a live copy of the Share Window's picture. -->
+                <Rectangle x:Name="ShareMirror" Visibility="Collapsed" />
+            </Grid>
+        </Viewbox>
+    </Border>
+</UserControl>

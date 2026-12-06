@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored C:\ScreenCurtain\ScreenCurtain.csproj (in 8.73 sec).
+  ScreenCurtain -> C:\ScreenCurtain\bin\Release\net8.0-windows10.0.22000.0\win-x64\ScreenCurtain.dll
+  ScreenCurtain -> C:\ScreenCurtain\publish\

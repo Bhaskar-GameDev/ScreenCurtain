@@ -1,0 +1,146 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.ProfilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:ProfilesPageViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Profiles" />
+
+            <!-- Result of the last action: green when it worked, warning color when it did not -->
+            <TextBlock Style="{StaticResource Body}"
+                       Margin="0,0,0,12"
+                       Foreground="{DynamicResource Brush.Success}"
+                       Text="{Binding StatusText}"
+                       Visibility="{Binding StatusText, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+            <TextBlock Style="{StaticResource Body}"
+                       Margin="0,0,0,12"
+                       Foreground="{DynamicResource Brush.Warning}"
+                       Text="{Binding ErrorText}"
+                       Visibility="{Binding ErrorText, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+            <!-- ============================ Saved profiles ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Saved profiles" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,10"
+                               Text="A profile is a copy of all your ScreenCurtain settings. Press Use to switch to one; everything changes at once." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,0,0,10"
+                               Text="{Binding ActiveProfileText}" />
+
+                    <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vmp:ProfileItemViewModel}">
+                                <Border BorderBrush="{DynamicResource Brush.CardBorder}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="0,10,0,10">
+                                    <StackPanel>
+                                        <!-- Name and "Active" mark -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Body}"
+                                                       FontWeight="SemiBold"
+                                                       MaxWidth="520"
+                                                       TextWrapping="NoWrap"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding Name}" />
+                                            <Border Margin="10,0,0,0"
+                                                    Padding="8,2,8,2"
+                                                    CornerRadius="9"
+                                                    VerticalAlignment="Center"
+                                                    Background="{DynamicResource Brush.Accent}"
+                                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock FontSize="12"
+                                                           Foreground="{DynamicResource Brush.OnAccent}"
+                                                           Text="Active" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <!-- Actions -->
+                                        <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Style="{StaticResource PrimaryButton}"
+                                                    Margin="0,0,8,4"
+                                                    Content="Use"
+                                                    ToolTip="Switch to this profile now"
+                                                    Command="{Binding UseCommand}" />
+                                            <Button Margin="0,0,8,4"
+                                                    Content="Update from current settings"
+                                                    ToolTip="Overwrite this profile with the settings you have right now"
+                                                    Command="{Binding UpdateCommand}" />
+                                            <Button Margin="0,0,8,4"
+                                                    Content="Export..."
+                                                    ToolTip="Save this profile as a file, for a backup or another computer"
+                                                    Click="ExportProfile_Click" />
+                                            <Button Style="{StaticResource DangerButton}"
+                                                    Margin="0,0,8,4"
+                                                    Content="Delete"
+                                                    Click="DeleteProfile_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="No profiles saved yet. Save your current settings below to create the first one."
+                               Visibility="{Binding HasNoProfiles, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Save current settings ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Save the current settings as a new profile" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"
+                                   Text="Name" />
+                        <TextBox Grid.Column="1"
+                                 VerticalAlignment="Center"
+                                 MaxLength="80"
+                                 Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding SaveAsCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Column="2"
+                                Style="{StaticResource PrimaryButton}"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                Content="Save as profile"
+                                Command="{Binding SaveAsCommand}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="Examples: &quot;Work call&quot;, &quot;Gaming&quot;." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Import ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Import a profile" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,10"
+                               Text="Adds a profile from a file that was made with the Export button, for example on another computer." />
+                    <Button HorizontalAlignment="Left"
+                            Content="Import..."
+                            Click="ImportProfile_Click" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

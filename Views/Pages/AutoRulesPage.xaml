@@ -1,0 +1,295 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.AutoRulesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:AutoRulesPageViewModel}">
+    <UserControl.Resources>
+        <!-- One rule: its text, its own on/off switch and a remove button. Used by both lists. -->
+        <DataTemplate x:Key="RuleRowTemplate" DataType="{x:Type vmp:AutoRuleItemViewModel}">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0"
+                         VerticalAlignment="Center"
+                         Text="{Binding Pattern, UpdateSourceTrigger=LostFocus}"
+                         KeyDown="PatternBox_KeyDown"
+                         ToolTip="Change the text, then press Enter" />
+                <CheckBox Grid.Column="1"
+                          Style="{StaticResource ToggleSwitch}"
+                          Margin="14,0,14,0"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding Enabled}"
+                          ToolTip="Turn this rule on or off" />
+                <Button Grid.Column="2"
+                        Style="{StaticResource SubtleButton}"
+                        VerticalAlignment="Center"
+                        Content="Remove"
+                        Command="{Binding RemoveCommand}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Auto Rules" />
+
+            <!-- ============================ Automatic rules ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Automatic curtain" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Drop the curtain when one of these windows is in front"
+                              IsChecked="{Binding AutoRulesEnabled}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="Automatic rules only run while ScreenCurtain is Armed (the switch at the top of the window)." />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="ScreenCurtain is disarmed right now, so these rules are not running."
+                               Visibility="{Binding IsDisarmed, Converter={StaticResource BoolToVisibility}}" />
+
+                    <!-- Live status -->
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,14,0,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding ForegroundText}" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,4,0,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding MatchText}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Programs ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Programs" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,12"
+                               Text="The curtain drops whenever a window of one of these programs is in front. Use the program name without &quot;.exe&quot;, for example WhatsApp or chrome. To change an entry, edit its text and press Enter." />
+
+                    <ItemsControl ItemsSource="{Binding ProgramRules}"
+                                  ItemTemplate="{StaticResource RuleRowTemplate}"
+                                  Focusable="False" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,8"
+                               Text="No programs yet."
+                               Visibility="{Binding HasNoProgramRules, Converter={StaticResource BoolToVisibility}}" />
+
+                    <!-- Add a program: pick a running one or type a name -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"
+                                   Text="Running now" />
+                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding RunningPrograms}"
+                                  SelectedItem="{Binding SelectedRunningProgram}"
+                                  ToolTip="Pick a program that is open right now" />
+                        <Button Grid.Row="0" Grid.Column="2"
+                                Style="{StaticResource SubtleButton}"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                Content="Refresh"
+                                Command="{Binding RefreshRunningCommand}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                   Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,8,12,0"
+                                   Text="Program name" />
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 VerticalAlignment="Center"
+                                 Margin="0,8,0,0"
+                                 Text="{Binding NewProgramText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding AddProgramCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Row="1" Grid.Column="2"
+                                Style="{StaticResource PrimaryButton}"
+                                VerticalAlignment="Center"
+                                Margin="8,8,0,0"
+                                Content="Add"
+                                Command="{Binding AddProgramCommand}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="{Binding ProgramMessage}"
+                               Visibility="{Binding ProgramMessage, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Title keywords ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Words in the window title" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,12"
+                               Text="The curtain drops whenever the title of the window in front contains one of these words, for example Gmail or Incognito. Capital letters do not matter. To change an entry, edit its text and press Enter." />
+
+                    <ItemsControl ItemsSource="{Binding KeywordRules}"
+                                  ItemTemplate="{StaticResource RuleRowTemplate}"
+                                  Focusable="False" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,0,0,8"
+                               Text="No words yet."
+                               Visibility="{Binding HasNoKeywordRules, Converter={StaticResource BoolToVisibility}}" />
+
+                    <!-- Add a keyword -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"
+                                   Text="Word or phrase" />
+                        <TextBox Grid.Column="1"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding NewKeywordText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding AddKeywordCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Column="2"
+                                Style="{StaticResource PrimaryButton}"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                Content="Add"
+                                Command="{Binding AddKeywordCommand}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Body}"
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Text="{Binding KeywordMessage}"
+                               Visibility="{Binding KeywordMessage, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+                    <!-- One-click suggestions -->
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,14,0,6"
+                               Text="Quick add:" />
+                    <ItemsControl ItemsSource="{Binding Suggestions}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vmp:RuleSuggestionViewModel}">
+                                <Button Margin="0,0,8,8"
+                                        Content="{Binding Label}"
+                                        ToolTip="{Binding Hint}"
+                                        IsEnabled="{Binding IsMissing}"
+                                        Command="{Binding AddCommand}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Lifting again ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="When you leave the window" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Lift the curtain again when the matching window is no longer in front"
+                              IsChecked="{Binding LiftWhenLeaving}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="When this is off, the curtain stays down until you lift it yourself." />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Slider Width="260"
+                                VerticalAlignment="Center"
+                                Minimum="0"
+                                Maximum="10"
+                                TickFrequency="0.5"
+                                IsSnapToTickEnabled="True"
+                                SmallChange="0.5"
+                                LargeChange="1"
+                                IsEnabled="{Binding LiftWhenLeaving}"
+                                Value="{Binding LiftDelaySeconds}" />
+                        <TextBlock Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0"
+                                   Text="{Binding LiftDelayText}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="A short wait avoids the curtain flickering when you switch windows quickly." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Idle curtain ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Idle curtain" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Drop the curtain when I have not used the keyboard or mouse for a while"
+                              IsChecked="{Binding IdleEnabled}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Slider Width="260"
+                                VerticalAlignment="Center"
+                                Minimum="1"
+                                Maximum="60"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                SmallChange="1"
+                                LargeChange="5"
+                                IsEnabled="{Binding IdleEnabled}"
+                                Value="{Binding IdleMinutes}" />
+                        <TextBlock Style="{StaticResource Body}"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0"
+                                   Text="{Binding IdleMinutesText}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="Works only while ScreenCurtain is Armed. You lift the curtain yourself when you are back." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============================ Share reminder ============================ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Share reminder" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Remind me to arm ScreenCurtain when a call app is open"
+                              IsChecked="{Binding ShareReminderEnabled}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,6,0,0"
+                               Text="Shows a short message when Discord or a browser with Google Meet is running while ScreenCurtain is disarmed." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

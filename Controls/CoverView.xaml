@@ -1,0 +1,38 @@
+<UserControl x:Class="ScreenCurtain.Controls.CoverView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ClipToBounds="True"
+             Focusable="False">
+
+    <!--
+        One cover, drawn in layers from back to front. CoverView.xaml.cs fills in the values
+        (they depend on the size of the surface), so this file only lists the layers.
+    -->
+    <Grid x:Name="Root" ClipToBounds="True">
+
+        <!-- 1. The solid color: always there, so the cover is never see-through. -->
+        <Border x:Name="SolidLayer" Background="Black" />
+
+        <!-- 2. The cover image (cover type "Image"). -->
+        <Border x:Name="ImageLayer"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                RenderOptions.BitmapScalingMode="HighQuality" />
+
+        <!-- 3. The picture of the screen (cover types "Blur" and "Freeze"). -->
+        <Image x:Name="SnapshotImage"
+               Stretch="Fill"
+               Visibility="Collapsed"
+               IsHitTestVisible="False" />
+
+        <!-- 4. The optional text message, e.g. "Be right back". -->
+        <TextBlock x:Name="MessageBlock"
+                   Visibility="Collapsed"
+                   IsHitTestVisible="False"
+                   TextWrapping="Wrap"
+                   FontWeight="SemiBold"
+                   Foreground="White"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

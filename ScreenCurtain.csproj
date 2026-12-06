@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+
+    <!--
+      UseWgc=true (default): Mode 2 mirrors the screen with Windows.Graphics.Capture.
+      UseWgc=false: compatibility build without it (Mode 2 then uses the older GDI capture).
+      build.bat tries the default first and falls back automatically.
+      To move to .NET 10 later, change "net8.0" to "net10.0" in the two lines below.
+    -->
+    <UseWgc Condition="'$(UseWgc)' == ''">true</UseWgc>
+    <TargetFramework Condition="'$(UseWgc)' == 'true'">net8.0-windows10.0.22000.0</TargetFramework>
+    <TargetFramework Condition="'$(UseWgc)' != 'true'">net8.0-windows</TargetFramework>
+    <SupportedOSPlatformVersion Condition="'$(UseWgc)' == 'true'">10.0.19041.0</SupportedOSPlatformVersion>
+    <DefineConstants Condition="'$(UseWgc)' == 'true'">$(DefineConstants);WGC</DefineConstants>
+
+    <UseWPF>true</UseWPF>
+    <!-- Windows Forms is referenced only for the system tray icon and the color picker. -->
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <AssemblyName>ScreenCurtain</AssemblyName>
+    <RootNamespace>ScreenCurtain</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>ScreenCurtain</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- Keeps the published output small (no translated resource folders). -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- DPI awareness is declared in app.manifest on purpose; silence the WinForms hint about it. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+
+    <!-- Harmless on Windows; lets the project be compile-checked on other systems. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+</Project>

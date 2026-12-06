@@ -1,0 +1,196 @@
+<UserControl x:Class="ScreenCurtain.Views.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+             xmlns:controls="clr-namespace:ScreenCurtain.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vmp:HomePageViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Home" />
+
+            <!-- Invisible line that gives every page the same width (as wide as the window allows, at most 900). -->
+            <Border Width="900" Height="0" />
+
+            <!-- ===== Status and the big toggle button ===== -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Green dot = screen visible, red dot = curtain on. -->
+                    <Grid Grid.Column="0" Width="40" Height="40" Margin="0,0,18,0" VerticalAlignment="Center">
+                        <Ellipse Fill="{DynamicResource Brush.Success}"
+                                 Visibility="{Binding IsCurtainOn, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <Ellipse Fill="{DynamicResource Brush.Danger}"
+                                 Visibility="{Binding IsCurtainOn, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,18,0">
+                        <TextBlock Text="Screen visible"
+                                   FontSize="28"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Success}"
+                                   Visibility="{Binding IsCurtainOn, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="Curtain is ON"
+                                   FontSize="28"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Danger}"
+                                   Visibility="{Binding IsCurtainOn, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Body}" Text="{Binding StatusHint}" Margin="0,2,0,0" />
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="{Binding StatusDetail}"
+                                   Margin="0,4,0,0"
+                                   Visibility="{Binding StatusDetail, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                        <TextBlock Style="{StaticResource Muted}"
+                                   Text="{Binding ActiveRuleText}"
+                                   Margin="0,4,0,0"
+                                   Visibility="{Binding ActiveRuleText, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Style="{StaticResource PrimaryButton}"
+                            Content="{Binding ToggleLabel}"
+                            Command="{Binding ToggleCommand}"
+                            MinWidth="190"
+                            MinHeight="58"
+                            FontSize="18"
+                            VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- ===== Live preview ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="What viewers see right now" />
+                    <controls:ViewerPreview Height="270" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Mode, cover type, profile ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Mode" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Mode 1: Full Curtain"
+                                     IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter=FullCurtain}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Mode 2: Viewer-Only Curtain"
+                                     IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter=ViewerOnly}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding ModeHint}" Margin="0,8,0,0" />
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Cover type" Margin="0,20,0,10" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Solid color"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Solid}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Image"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Image}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Blur"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Blur}" />
+                        <RadioButton Style="{StaticResource Segment}"
+                                     Content="Freeze"
+                                     IsChecked="{Binding CoverType, Converter={StaticResource EnumEquals}, ConverterParameter=Freeze}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="{Binding CoverHint}"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Margin="0,8,0,0"
+                               Visibility="{Binding CoverHint, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Active profile" Margin="0,20,0,10" />
+                    <ComboBox Width="280"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding ProfileNames}"
+                              SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                              IsEnabled="{Binding HasProfiles}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="No profile is saved yet. You can save your settings under a name on the Profiles page."
+                               Margin="0,8,0,0"
+                               Visibility="{Binding HasProfiles, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="Choosing a profile applies all of its settings at once."
+                               Margin="0,8,0,0"
+                               Visibility="{Binding HasProfiles, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="{Binding ProfileMessage}"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               Margin="0,6,0,0"
+                               Visibility="{Binding ProfileMessage, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Mode 2 help (only shown in Mode 2) ===== -->
+            <Border Style="{StaticResource Card}"
+                    Visibility="{Binding IsMode2, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="How to share in Mode 2" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Text="1. In Discord or Google Meet choose to share a WINDOW (not the whole screen) and pick &quot;ScreenCurtain Share Window&quot;."
+                               Margin="0,0,0,6" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Text="2. Keep the Share Window open. It may sit behind your other windows, but do not minimize it."
+                               Margin="0,0,0,6" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Text="3. Work as usual. Your own screen stays normal; when the curtain is on, only the viewers see the cover."
+                               Margin="0,0,0,12" />
+
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding ShareWindowStatus}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="{Binding CaptureMethodText}"
+                               Margin="0,2,0,0"
+                               Visibility="{Binding CaptureMethodText, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                    <Button Content="Show Share Window"
+                            Command="{Binding ShowShareWindowCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Hotkey summary ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Hotkeys" />
+                    <ItemsControl ItemsSource="{Binding Hotkeys}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vmp:HomeHotkeyItem}">
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource Body}" Text="{Binding Name}" />
+                                    <TextBlock Grid.Column="1"
+                                               Style="{StaticResource Body}"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding Keys}" />
+                                    <TextBlock Grid.Column="2"
+                                               Style="{StaticResource Muted}"
+                                               Foreground="{DynamicResource Brush.Warning}"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding Error}"
+                                               Visibility="{Binding Error, Converter={StaticResource NullOrEmptyToCollapsed}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="Hotkeys work in every program. You can change them on the Hotkeys page."
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

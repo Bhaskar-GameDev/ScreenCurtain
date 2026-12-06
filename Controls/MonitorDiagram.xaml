@@ -1,0 +1,23 @@
+<UserControl x:Class="ScreenCurtain.Controls.MonitorDiagram"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <!-- A small picture of the monitors, arranged and sized like the real ones. The code-behind draws it. -->
+    <Border Height="240"
+            Background="{DynamicResource Brush.Control}"
+            BorderBrush="{DynamicResource Brush.ControlBorder}"
+            BorderThickness="1"
+            CornerRadius="8">
+        <Grid>
+            <Canvas x:Name="Surface"
+                    ClipToBounds="True"
+                    SizeChanged="OnSurfaceSizeChanged" />
+            <TextBlock x:Name="EmptyText"
+                       Style="{StaticResource Muted}"
+                       Text="No monitor was found."
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="Collapsed" />
+        </Grid>
+    </Border>
+</UserControl>

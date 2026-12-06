@@ -1,0 +1,248 @@
+<Window x:Class="ScreenCurtain.Views.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ScreenCurtain.ViewModels"
+        xmlns:vmp="clr-namespace:ScreenCurtain.ViewModels.Pages"
+        xmlns:pages="clr-namespace:ScreenCurtain.Views.Pages"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
+        Title="ScreenCurtain"
+        Width="1120"
+        Height="740"
+        MinWidth="940"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Window}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True">
+    <!--
+        The main window. Left: the sidebar with the ten pages. Top: status, curtain button and
+        the Armed switch. Rest: the page that is chosen in the sidebar.
+        Background and Foreground are set here once, so all normal text inherits the theme's text color.
+    -->
+    <Window.Resources>
+
+        <!-- Which screen (view) is shown for which page (view model). -->
+        <DataTemplate DataType="{x:Type vmp:HomePageViewModel}">
+            <pages:HomePage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:CoverPageViewModel}">
+            <pages:CoverPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:AutoRulesPageViewModel}">
+            <pages:AutoRulesPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:MasksPageViewModel}">
+            <pages:MasksPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:HotkeysPageViewModel}">
+            <pages:HotkeysPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:MonitorsPageViewModel}">
+            <pages:MonitorsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:AudioPageViewModel}">
+            <pages:AudioPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:ProfilesPageViewModel}">
+            <pages:ProfilesPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:ActivityLogPageViewModel}">
+            <pages:ActivityLogPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmp:GeneralPageViewModel}">
+            <pages:GeneralPage />
+        </DataTemplate>
+
+        <!-- One entry of the sidebar: icon and page name. -->
+        <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type vm:PageViewModel}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Glyph}"
+                           Width="22"
+                           Margin="0,0,12,0"
+                           Text="{Binding Glyph}"
+                           TextAlignment="Center" />
+                <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Look of a sidebar entry: the open page is blue. -->
+        <Style x:Key="NavItem" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="border"
+                                Padding="{TemplateBinding Padding}"
+                                Background="Transparent"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.ControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The status pill: green while the screen is visible, red while the curtain is on. -->
+        <Style x:Key="StatusPill" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource Brush.Success}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurtainOn}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Brush.Danger}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================== sidebar ============================== -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource Brush.Sidebar}"
+                BorderBrush="{DynamicResource Brush.CardBorder}"
+                BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+
+                <!-- App name -->
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,16,18" Orientation="Horizontal">
+                    <Border Width="28"
+                            Height="28"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource Brush.Accent}"
+                            CornerRadius="8">
+                        <Border Width="14"
+                                Height="4"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource Brush.OnAccent}"
+                                CornerRadius="2" />
+                    </Border>
+                    <TextBlock VerticalAlignment="Center"
+                               FontSize="19"
+                               FontWeight="SemiBold"
+                               Text="ScreenCurtain" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom"
+                           Style="{StaticResource Muted}"
+                           Margin="20,10,16,16"
+                           Text="Changes apply at once and are saved automatically." />
+
+                <!-- The pages -->
+                <ListBox x:Name="PageList"
+                         Margin="10,0,10,0"
+                         Padding="0"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ItemContainerStyle="{StaticResource NavItem}"
+                         ItemTemplate="{StaticResource NavItemTemplate}"
+                         ItemsSource="{Binding Pages}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectedItem="{Binding SelectedPage, Mode=TwoWay}" />
+            </DockPanel>
+        </Border>
+
+        <!-- ============================== right side ============================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top bar -->
+            <Border Grid.Row="0"
+                    Padding="28,14,24,14"
+                    BorderBrush="{DynamicResource Brush.CardBorder}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Large status indicator -->
+                    <Border Grid.Column="0"
+                            Height="40"
+                            Padding="16,0,20,0"
+                            VerticalAlignment="Center"
+                            CornerRadius="20"
+                            Style="{StaticResource StatusPill}">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Ellipse Width="10"
+                                     Height="10"
+                                     Margin="0,0,10,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{DynamicResource Brush.OnAccent}" />
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource Brush.OnAccent}"
+                                       Text="{Binding StatusText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Which mode is in use -->
+                    <TextBlock Grid.Column="1"
+                               Margin="16,0,16,0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.TextMuted}"
+                               Text="{Binding ModeText}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <!-- Drop / lift the curtain -->
+                    <Button Grid.Column="2"
+                            MinWidth="132"
+                            VerticalAlignment="Center"
+                            Command="{Binding ToggleCurtainCommand}"
+                            Content="{Binding ToggleButtonText}"
+                            Style="{StaticResource PrimaryButton}"
+                            ToolTip="{Binding ToggleToolTip}" />
+
+                    <!-- Master switch for all automation -->
+                    <CheckBox Grid.Column="3"
+                              MinWidth="118"
+                              Margin="24,0,0,0"
+                              VerticalAlignment="Center"
+                              Content="{Binding ArmedText}"
+                              IsChecked="{Binding IsArmed, Mode=TwoWay}"
+                              Style="{StaticResource ToggleSwitch}"
+                              ToolTip="Armed: the automatic features are on (auto rules, idle curtain, masks, notification silencing). Disarmed turns all of them off at once. Hotkeys and the curtain button always work." />
+                </Grid>
+            </Border>
+
+            <!-- The chosen page -->
+            <ContentControl x:Name="PageHost"
+                            Grid.Row="1"
+                            Content="{Binding SelectedPage}"
+                            Focusable="False" />
+        </Grid>
+    </Grid>
+</Window>

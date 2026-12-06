@@ -56,6 +56,19 @@ Emergency lift in Mode 1 if a hotkey ever fails: right-click the curtain > Lift 
 
 ## 3. The two modes
 
+Pick the mode by **what you share** in Discord or Meet. This is the one rule that matters:
+
+| You share...                                   | Use    | When the curtain drops                      |
+|------------------------------------------------|--------|---------------------------------------------|
+| Your **entire screen** (Discord: Screens tab)  | Mode 1 | Your real screen is covered, for you too    |
+| The window **"ScreenCurtain Share Window"** (Discord: Applications tab) | Mode 2 | Only viewers see the cover; your screen stays normal |
+
+Mode 2 together with an entire-screen share hides **nothing**: the curtain only covers the
+Share Window, and viewers keep seeing your real screen. While the curtain is on in Mode 2 a
+small "Curtain ON (Mode 2)" notice at the top of your screen reminds you of this and names the
+key that switches to Mode 1 (only you see the notice; it is hidden from screen sharing, and it
+can be switched off on the Monitors page).
+
 **Mode 1 - Full Curtain.** A cover window sits on top of your real monitor(s). You do not see
 your screen either. Use it when you share your **entire screen**.
 Important: if you share a single *window* or a browser *tab*, Discord and Meet capture that
@@ -115,7 +128,10 @@ Work through this top to bottom the first time. If anything fails, note the step
 **Mode 2**
 - [ ] Switch to Mode 2: the Share Window appears and shows a moving copy of your monitor.
       Home page shows which capture method is in use.
-- [ ] Drop the curtain: the Share Window shows the cover, your real screen does not change.
+- [ ] Drop the curtain: the Share Window shows the cover, your real screen does not change,
+      and a "Curtain ON (Mode 2)" notice appears at the top of the mirrored monitor. Mouse
+      clicks go through the notice, it shrinks to one line after about 12 seconds, and it is
+      neither in the Share Window picture nor visible to viewers.
 - [ ] Blur shows a live blurred picture; Freeze holds the last picture.
 - [ ] With the Share Window visible on the mirrored monitor there is no endless tunnel (a dark
       "Share Window" placeholder appears instead).
@@ -125,6 +141,9 @@ Work through this top to bottom the first time. If anything fails, note the step
 - [ ] Mode 1 + share **Entire screen**: viewers see the cover when you drop the curtain.
 - [ ] Mode 2 + share the **window** "ScreenCurtain Share Window": viewers see your screen,
       then the cover when you drop the curtain, while you keep working normally.
+- [ ] Mode 2 + share **Entire screen** (the wrong combination): viewers keep seeing your
+      screen, the notice on your screen says so, and the key it names (Ctrl+Shift+F11) switches
+      to Mode 1 and covers the real screen at once.
 
 **Google Meet in Chrome** (join the same meeting from a phone)
 - [ ] Mode 1 + Present > **Entire screen**: the phone shows the cover.

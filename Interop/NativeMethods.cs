@@ -85,6 +85,14 @@ internal static class NativeMethods
         }
     }
 
+    // ----- Hiding a window from screen capture -----
+    /// <summary>The window stays visible on the real screen but is left out of every screen capture (Windows 10 2004+).</summary>
+    public const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
+
     // ----- Icons -----
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -51,7 +51,7 @@ public sealed class HomePageViewModel : PageViewModel
             if (IsMode2)
             {
                 return on
-                    ? "Viewers of the Share Window see the cover. Your own screen stays normal."
+                    ? "Only viewers of the Share Window see the cover. If you shared your entire screen instead, viewers still see everything: switch to Mode 1."
                     : "Viewers of the Share Window see your screen.";
             }
 
@@ -112,8 +112,8 @@ public sealed class HomePageViewModel : PageViewModel
     public bool IsMode2 => Mode == CurtainMode.ViewerOnly;
 
     public string ModeHint => IsMode2
-        ? "Mode 2 mirrors one monitor into the Share Window. You share that window, and only it gets covered."
-        : "Mode 1 covers your real screen with a full-screen curtain. You see the cover too.";
+        ? "Mode 2 mirrors one monitor into the Share Window. It only works when you share THAT WINDOW (Discord: Applications tab > ScreenCurtain Share Window). Sharing your entire screen? Use Mode 1."
+        : "Mode 1 covers your real screen with a full-screen curtain. You see the cover too. Use it when you share your ENTIRE SCREEN.";
 
     public CoverType CoverType
     {

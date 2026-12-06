@@ -285,6 +285,21 @@ public sealed class MonitorsPageViewModel : PageViewModel
         }
     }
 
+    public bool ShowCurtainNotice
+    {
+        get => Settings.ShareWindow.ShowCurtainNotice;
+        set
+        {
+            if (Settings.ShareWindow.ShowCurtainNotice == value)
+            {
+                return;
+            }
+
+            Settings.ShareWindow.ShowCurtainNotice = value;
+            Commit(SettingsSection.ShareWindow);
+        }
+    }
+
     private static string SizeKey(int width, int height) =>
         width.ToString(CultureInfo.InvariantCulture) + "x" + height.ToString(CultureInfo.InvariantCulture);
 

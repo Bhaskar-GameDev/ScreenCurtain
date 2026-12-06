@@ -117,6 +117,7 @@ public partial class App : Application
         s.Capture = Add(new ScreenCaptureService(s));
         Add(new CurtainService(s));
         s.ShareWindow = Add(new ShareWindowService(s));
+        Add(new Mode2BadgeService(s));
         Add(new MaskOverlayService(s));
         s.Desktop = Add(new DesktopService(s));
         s.Startup = Add(new StartupService(s));

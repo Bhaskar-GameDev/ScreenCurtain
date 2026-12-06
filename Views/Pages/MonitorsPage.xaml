@@ -85,6 +85,14 @@
                     <TextBlock Style="{StaticResource Muted}"
                                Text="Behind your other windows it keeps updating for the viewers, and it cannot show up inside its own picture."
                                Margin="0,6,0,0" />
+
+                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                              Content="Show a &quot;Curtain ON&quot; notice on my screen in Mode 2"
+                              Margin="0,14,0,0"
+                              IsChecked="{Binding ShowCurtainNotice, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Text="In Mode 2 your own screen does not change, so this notice is the sign that the curtain is on. Only you see it: it is hidden from screen sharing."
+                               Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
         </StackPanel>

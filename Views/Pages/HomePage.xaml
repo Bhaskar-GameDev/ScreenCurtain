@@ -144,6 +144,11 @@
                                Margin="0,0,0,6" />
                     <TextBlock Style="{StaticResource Body}"
                                Text="3. Work as usual. Your own screen stays normal; when the curtain is on, only the viewers see the cover."
+                               Margin="0,0,0,8" />
+                    <TextBlock Style="{StaticResource Body}"
+                               Foreground="{DynamicResource Brush.Warning}"
+                               FontWeight="SemiBold"
+                               Text="Do not share your ENTIRE SCREEN in Mode 2: the curtain then hides nothing from viewers. For entire-screen sharing switch to Mode 1."
                                Margin="0,0,0,12" />
 
                     <TextBlock Style="{StaticResource Muted}" Text="{Binding ShareWindowStatus}" />

@@ -370,6 +370,12 @@ public sealed class ShareWindowSettings
 
     /// <summary>Keep the Share Window behind your other windows (it still updates there).</summary>
     public bool KeepBehindOtherWindows { get; set; } = true;
+
+    /// <summary>
+    /// Show a small "Curtain ON" notice on the real screen while the curtain is on in Mode 2
+    /// (hidden from screen capture). It also warns that an entire-screen share is not covered.
+    /// </summary>
+    public bool ShowCurtainNotice { get; set; } = true;
 }
 
 public sealed class GeneralSettings
